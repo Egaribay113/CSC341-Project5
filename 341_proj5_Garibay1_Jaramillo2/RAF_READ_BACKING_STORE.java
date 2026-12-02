@@ -1,3 +1,4 @@
+
 /**
  * RAF_READ_BS.java
  *
@@ -11,39 +12,59 @@
  * (i.e. are a hole.)
  *
  * Usage:
- *	java RAF_READ_BACKING_STORE
+ *  java RAF_READ_BACKING_STORE
  */
 
 import java.io.*;
+import java.util.Scanner; 
+
+
 
 public class RAF_READ_BACKING_STORE
 {
-	public static void main(String[] args) throws java.io.IOException {
+    public static void main(String[] args) throws java.io.IOException {
 
-		// the file representing the simulated  disk
-     		File fileName;
-     		RandomAccessFile disk = null;
-		byte val;
+        // the file representing the simulated  disk
+            File fileName;
+            RandomAccessFile disk = null;
+            byte val;
 
-		try {
-               		fileName = new File("BACKING_STORE");
-               		disk = new RandomAccessFile(fileName, "r");
+        try {
+                    fileName = new File("BACKING_STORE.bin");
+                    disk = new RandomAccessFile(fileName, "r");
 
-			disk.seek(0);
-			
-			for (int i = 0; i <= 65535; i++) {
-				val = (byte) disk.readUnsignedByte();
-				//val = (byte) disk.readChar();
-				//val = (byte) disk.readInt();
-				System.out.println("Virtual Address " + i + ": " + val);
-			}
-		}
+        }
           catch (IOException e) {
                System.err.println ("Unable to start the disk");
                System.exit(1);
           }
-		finally {
-			disk.close();
-		}
-	}
+        
+    //Reading Virtual address 
+        try(Scanner fileInput = new Scanner(new File("addresses.txt"))) {
+            while (fileInput.hasNextInt()){
+
+                int address = fileInput.nextInt();
+                    int pageNum = (address >> 8) & 0xFF;
+                    int offsetNum = address & 0xFF; 
+                 
+                    disk.seek(address); 
+                    val = disk.readByte(); 
+                    //System.out.println("Page number: " + pageNum);
+                    //System.out.println("offset number: " + offsetNum);
+
+                    System.out.println("Address: " + address);
+                    System.out.println("Value: " + val); 
+
+            }
+                disk.close(); 
+                fileInput.close();
+        } catch (Exception e){
+            System.out.println("Error has occurred"); 
+        }
+             
+             
+
+
+    }
 }
+
