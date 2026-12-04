@@ -47,6 +47,11 @@ public class RAF_READ_BACKING_STORE
         Arrays.fill(tlbPages, -1);
         int nextTlbEntry = 0;               // next TLB slot to replace (FIFO)
         int nextFreeFrame = 0;
+        int nextFrameToReplace = 0; 
+        int[] fifoQueue = new int[NUM_FRAMES]; 
+        int fifoFirst = 0; 
+        int fifoRear = 0; 
+        int fifoCount = 0; 
 
         // Statistics 
         int totalAddresses = 0;
@@ -77,10 +82,102 @@ public class RAF_READ_BACKING_STORE
                 // TODO: check the TLB, then the page table, and handle page faults
                 int frameNum = -1;
                 int physicalAddress = 0;
+                boolean tlbHit = false; 
+
+                //implementing a for loop to check all TLB entries 
+                for(int i = 0; i < TLB_SIZE; i++){
+                    if (tlbPages[i] == pageNum){
+                        frameNum = tlbFrames[i];
+                        tlbHits++; 
+                        tlbHit = true; 
+                        break; 
+
+                    }
+                }
+                    //Validates whether TLB found page 
+                if(frameNum == -1){
+
+                    if(pageTable[pageNum] != -1){  
+                        frameNum = pageTable[pageNum]; 
+                    }
+                }
+                //Checks for page faults
+                if(frameNum == -1) {
+                    pageFaults++; //increments how many page faults there are. 
+
+                    
+
+                
+                    if(nextFreeFrame < NUM_FRAMES) {
+
+                        //This assigns an available frame
+                            frameNum = nextFreeFrame; 
+                            nextFreeFrame++; 
+                    } else {
+
+                            //Removal and replacement of the oldest frame from Queue 
+                            frameNum = fifoQueue[fifoFirst]; //
+                                fifoFirst = (fifoFirst + 1) % NUM_FRAMES; 
+                                fifoCount--; 
+
+                        //This replaces the previous frame
+                    //frameNum = nextFrameToReplace; 
+
+                //removes old TLB entries from the TLB to ensure consistent TLB mapping. 
+                    for(int i = 0; i < TLB_SIZE; i++){
+                        if(tlbFrames[i] == frameNum){
+                            tlbPages[i] = -1; 
+                            tlbFrames[i] = -1; 
+
+                        }
+                    }
+
+                        //Removal of previous page table mappings 
+                        for(int j = 0; j < NUM_PAGES; j++){
+                            if(pageTable[j] == frameNum){
+                                pageTable[j] = -1; 
+                                break; 
+                            }
+                        }
+                            //FIFO positioning replacement  
+                            //nextFrameToReplace = (nextFrameToReplace + 1) % NUM_FRAMES; 
+
+                    }
+                        fifoQueue[fifoRear] = frameNum;
+                        fifoRear = (fifoRear + 1) % NUM_FRAMES; 
+                        fifoCount++; 
+                } 
+
+
+                        disk.seek(pageNum * PAGE_SIZE); //Loads the page from the Back_Store.bin into the physical memory
+
+                        disk.readFully(memory , frameNum * PAGE_SIZE , PAGE_SIZE ); //Reads the 256 bytes corresponding to the page byte size and copies into physical memory. 
+
+                            pageTable[pageNum] = frameNum; //updates the table 
+
+                        if(!tlbHit) {
+                            //FIFO algorithm is applied to update the TLB
+                            tlbPages[nextTlbEntry] = pageNum;
+                            tlbFrames[nextTlbEntry] = frameNum; 
+
+                            nextTlbEntry = (nextTlbEntry + 1) % TLB_SIZE; 
+                        }
+
+                        
+
+                    
+            //Calulating the phyiscal address using the frame number and offset value.
+                //System.out.println("Page: " + pageNum + "Frame: " + frameNum + "Offset: " + offsetNum); 
+                physicalAddress = (frameNum * PAGE_SIZE) + offsetNum; 
 
                 // TODO: replace with memory[physicalAddress] once pages are loaded into memory
-                disk.seek(address); 
+               /* disk.seek(address); 
                 val = disk.readByte(); 
+                */
+
+               //Reading value using physical memory
+                    val = memory[physicalAddress];
+
 
                 String line = "Virtual address: " + address
                             + " Physical address: " + physicalAddress
@@ -103,16 +200,21 @@ public class RAF_READ_BACKING_STORE
         System.out.println("Page Fault Rate = " + rate(pageFaults, totalAddresses));
         System.out.println("TLB Hits = " + tlbHits);
         System.out.println("TLB Hit Rate = " + rate(tlbHits, totalAddresses));
-    } */ //I'm leaving this commeented out because its not fully implemented and I'm not sure if we need to include it in the project
-
-    // Returns part/whole as a decimal rounded to 3 places (e.g. 0.244).
-   // calculates the hit rate for the TLB and page table, basically a helper function to avoid code duplication
-   // because the hit rate is the same formula for both the TLB and page table
-    private static double rate(int part, int whole) {
+     */ //I'm leaving this commeented out because its not fully implemented and I'm not sure if we need to include it in the project
+    }
+     static double rate(int part, int whole) {
         if (whole == 0) {
             return 0.0;
         }
         double result = (double) part / whole;
         return Math.round(result * 1000) / 1000.0;
     }
-}
+
+
+    // Returns part/whole as a decimal rounded to 3 places (e.g. 0.244).
+   // calculates the hit rate for the TLB and page table, basically a helper function to avoid code duplication
+   // because the hit rate is the same formula for both the TLB and page table
+    }
+
+
+
