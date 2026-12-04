@@ -1,7 +1,7 @@
 TEAM CONTRIBUTIONS
 
 Eric: 
-- Setup the repo, virtual address reader, did consistent testing. 
+- Setup the repo, virtual address reader, and performed consistent testing. 
 - Implemented page table tracking page to frame mappings.
 - Created 16-entry TLB , page fault detection, FIFO page replacement algorithm.
 - Page table mappings and entries clean up. 
