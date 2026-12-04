@@ -6,3 +6,9 @@ Eric:
 - Created 16-entry TLB , page fault detection, FIFO page replacement algorithm.
 - Page table mappings and entries clean up. 
 - Physical address calculations using frames and offset values. 
+
+Johann: 
+- Instantiated necessary data structures and variables for memory management
+- Implemented helper functions for printing, writing, and a tester method against the correct.txt
+- Revised scope and direction of initial project, edited all files for greater clarity and ease of understanding
+- Set up the hollow architecture for the TLB extra credit functionality.
